@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Rewards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            overflow: hidden;
+            display: none;
+        }
+
+        body.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(79, 172, 254, 0.5);
+        }
+
+        .header p {
+            color: #4facfe;
+            font-size: 14px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 59, 48, 0.8);
+            transform: rotate(90deg);
+        }
+
+        .rewards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .reward-card {
+            background: linear-gradient(145deg, #252b42 0%, #1e2538 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .reward-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .reward-card.claimed {
+            background: linear-gradient(145deg, #0f3443 0%, #0a2533 100%);
+            border-color: #00ff88;
+        }
+
+        .reward-card.available {
+            border-color: #4facfe;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(79, 172, 254, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(79, 172, 254, 0.8);
+            }
+        }
+
+        .reward-card:hover:not(.locked) {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);
+        }
+
+        .day-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4facfe;
+            margin-bottom: 10px;
+        }
+
+        .reward-icon {
+            width: 60px;
+            height: 60px;
+            margin: 15px auto;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(79, 172, 254, 0.3));
+        }
+
+        .reward-card.locked .reward-icon {
+            filter: grayscale(100%) brightness(0.5);
+        }
+
+        .reward-card.claimed .reward-icon {
+            filter: saturate(0.7);
+        }
+
+        .reward-label {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #00ff88;
+            color: #000;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .status-badge.locked {
+            background: #555;
+            color: #999;
+        }
+
+        .claim-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .claim-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .claim-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        /* Scrollbar */
+        .container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .container::-webkit-scrollbar-thumb {
+            background: #4facfe;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="close-btn" onclick="closeUI()">✕</button>
+        
+        <div class="header">
+            <h1>🎁 Daily Rewards</h1>
+            <p>Login every day to claim amazing rewards!</p>
+        </div>
+
+        <div class="rewards-grid" id="rewardsGrid"></div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="currentDay">0</div>
+                <div class="stat-label">Current Day</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalClaims">0</div>
+                <div class="stat-label">Total Claims</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="nextReward">--</div>
+                <div class="stat-label">Next in</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rewardData = null;
+
+        window.addEventListener('message', (event) => {
+            const data = event.data;
+            
+            if (data.action === 'openUI') {
+                document.body.classList.add('active');
+                rewardData = data.data;
+                renderRewards();
+            }
+        });
+
+        function renderRewards() {
+            if (!rewardData) return;
+
+            const grid = document.getElementById('rewardsGrid');
+            grid.innerHTML = '';
+
+            const currentDay = rewardData.currentDay;
+            const lastClaim = rewardData.lastClaim;
+            const currentTime = Math.floor(Date.now() / 1000);
+            const canClaim = (currentTime - lastClaim) >= 86400;
+
+            // Update stats
+            document.getElementById('currentDay').textContent = currentDay;
+            document.getElementById('totalClaims').textContent = rewardData.totalClaims;
+
+            if (canClaim) {
+                document.getElementById('nextReward').textContent = 'NOW!';
+            } else {
+                const timeLeft = 86400 - (currentTime - lastClaim);
+                const hours = Math.floor(timeLeft / 3600);
+                document.getElementById('nextReward').textContent = hours + 'h';
+            }
+
+            // Create reward cards
+            for (let day = 1; day <= 30; day++) {
+                const reward = rewardData.rewards[day - 1];
+                if (!reward) continue;
+                
+                const card = document.createElement('div');
+                
+                let status = 'locked';
+                let badge = '🔒';
+                
+                if (day <= currentDay) {
+                    status = 'claimed';
+                    badge = '✓';
+                } else if (day === currentDay + 1 && canClaim) {
+                    status = 'available';
+                    badge = '!';
+                }
+
+                card.className = `reward-card ${status}`;
+                card.innerHTML = `
+                    <span class="status-badge ${status}">${badge}</span>
+                    <div class="day-number">Day ${day}</div>
+                    <img src="images/${reward.image}" alt="${reward.label}" class="reward-icon" onerror="this.src='images/default.png'">
+                    <div class="reward-label">${reward.label}</div>
+                    ${status === 'available' ? `<button class="claim-btn" onclick="claimReward(${day})">CLAIM</button>` : ''}
+                `;
+
+                grid.appendChild(card);
+            }
+        }
+
+        function claimReward(day) {
+            fetch(`https://dailyreward/claimReward`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ day: day })
+            });
+        }
+
+        function closeUI() {
+            document.body.classList.remove('active');
+            fetch(`https://dailyreward/close`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeUI();
+            }
+        });
+    </script>
+</body>
+</html>
